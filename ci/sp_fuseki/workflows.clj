@@ -574,8 +574,14 @@
              (m :name "Upload to code scanning (public repos only)"
                 :if "always() && github.event.repository.private == false"
                 :uses (action "github/codeql-action/upload-sarif")
+                ;; Category names the leg's ROLE, not its Jena version. Code scanning
+                ;; compares a PR against main by category; when a Jena bump renamed
+                ;; every one, the PR matched nothing on main, Trivy came back neutral
+                ;; and the ruleset's code_scanning rule blocked the merge (#49).
+                ;; Extra Jena legs keep their version, so they stay distinct.
                 :with (m :sarif_file "trivy.sarif"
-                         :category (str "trivy-${{ matrix.jena }}-jre${{ matrix.jre.major }}")))
+                         :category (str "trivy-${{ matrix.jena == needs.plan.outputs.default && 'default' || matrix.jena }}"
+                                        "-jre${{ matrix.jre.major }}")))
              (m :name "Sign image (cosign keyless)"
                 :if not-pr
                 :env (m :IMG image :DIGEST "${{ steps.merge.outputs.digest }}")
