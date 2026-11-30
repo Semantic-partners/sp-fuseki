@@ -324,7 +324,7 @@ jobs:
       uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: trivy.sarif
-        category: trivy-${{ matrix.jena }}-jre${{ matrix.jre.major }}
+        category: trivy-${{ matrix.jena == needs.plan.outputs.default && 'default' || matrix.jena }}-jre${{ matrix.jre.major }}
     - name: Sign image (cosign keyless)
       if: github.event_name != 'pull_request'
       env:
